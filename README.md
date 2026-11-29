@@ -62,10 +62,10 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 | Urba Kaleem | 24I-2108 | `/products`, `/products/[id]` (with `loading.tsx`) | `Catalogue`, `ProductCard`, `ProductImage`, `ProductGallery`, `SpecSheet`, `SpecIcon`, `PageHeading` | Search, category, brand and sort filters, product data and types, dynamic route with `notFound()`, metadata |
 | Abdul Hanan Khan | 24I-2014 | `/compare`, `/finder` | `CompareTable`, `CompareTray`, `CompareButton`, `CompareProvider` (compare state), `DeviceFinder` | Compare feature (up to 3 devices, saved in browser storage), finder form with validation errors, responsive testing |
 
-**Owner contact:** Abdul Raffay (24i-2008) · [@superiorpuffy on GitHub](https://github.com/superiorpuffy)
+**Owner contact:** Abdul Raffay (24i-2008) · [@HelloWorldImRafay on GitHub](https://github.com/HelloWorldImRafay)
 
 **Collaborator contact:** Urba Kaleem · [i242108@isb.nu.edu.pk](mailto:i242108@isb.nu.edu.pk)
-**Collaborator contact:** Abdul Hannan Khan · [i242014@isb.nu.edu.pk](mailto:i242014@isb.nu.edu.pk)
+**Collaborator contact:** Abdul Hanan Khan · [i242014@isb.nu.edu.pk](mailto:i242014@isb.nu.edu.pk)
 
 ### Project demo
 
