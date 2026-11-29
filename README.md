@@ -40,8 +40,21 @@ Open [localhost:3000](http://localhost:3000). For a production build, run `npm r
 
 Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The frontend reads typed local product records. The finder validates its inputs on the client, and the comparison shortlist is saved in browser storage.
 
-| Group number | Members and roll numbers | Individual contributions | Demo video |
-| --- | --- | --- | --- |
-| Pending | Pending | Pending | Pending |
+### Group G26
+
+**Registered topic:** Electronics store with comparison (Topic 3)  
+**Backup topic:** Game store (Topic 8)
+
+| Member | Roll number | Repository role |
+| --- | --- | --- |
+| Abdul Raffay | 24i-2008 | Owner |
+| Urba Kaleem | 24i-2108 | Collaborator |
+| Abdul Hanan Khan | 24i-2014 | Collaborator |
+
+**Group contact:** Urba Kaleem · [i242108@isb.nu.edu.pk](mailto:i242108@isb.nu.edu.pk)
+
+[Watch the G26 project demo (MP4)](https://cdn.discordapp.com/attachments/1576579800267759687/1576580869949227129/90q90r0.mp4?ex=6b0d70da&is=6b0c1f5a&hm=ddf11064c5c182bf28c3c0309f025efa023f2df8f79a647652466c3d5c69659e&)
+
+Individual feature contributions are pending.
 
 OpenAI Codex assisted with frontend implementation, sourcing manufacturer imagery, testing, and capturing the screenshots above. [Project repository](https://github.com/superiorpuffy/Electronicals)
