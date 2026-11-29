@@ -53,7 +53,11 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 
 **Group contact:** Urba Kaleem · [i242108@isb.nu.edu.pk](mailto:i242108@isb.nu.edu.pk)
 
-[Watch the G26 project demo (MP4)](https://cdn.discordapp.com/attachments/1576579800267759687/1576580869949227129/90q90r0.mp4?ex=6b0d70da&is=6b0c1f5a&hm=ddf11064c5c182bf28c3c0309f025efa023f2df8f79a647652466c3d5c69659e&)
+### Project demo
+
+<video controls playsinline preload="none" poster="docs/screenshots/home.webp" src="https://github.com/superiorpuffy/Electronicals/releases/download/g26-demo/G26-demo.mp4"></video>
+
+[Watch or download the G26 demo (MP4)](https://github.com/superiorpuffy/Electronicals/releases/download/g26-demo/G26-demo.mp4)
 
 Individual feature contributions are pending.
 
