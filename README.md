@@ -53,6 +53,8 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 | Urba Kaleem | 24i-2108 | Collaborator |
 | Abdul Hanan Khan | 24i-2014 | Collaborator |
 
+**Owner contact:** Abdul Raffay (24i-2008) · [@superiorpuffy on GitHub](https://github.com/superiorpuffy)
+
 **Collaborator contact:** Urba Kaleem · [i242108@isb.nu.edu.pk](mailto:i242108@isb.nu.edu.pk)
 
 ### Project demo
