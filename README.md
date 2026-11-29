@@ -57,4 +57,4 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 
 Individual feature contributions are pending.
 
-OpenAI Codex assisted with frontend implementation, sourcing manufacturer imagery, testing, and capturing the screenshots above. [Project repository](https://github.com/superiorpuffy/Electronicals)
+**AI tools used:** Codex (frontend development, image sourcing, testing, and screenshots). [Project repository](https://github.com/superiorpuffy/Electronicals)
