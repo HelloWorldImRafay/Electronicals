@@ -1,27 +1,47 @@
 # Electronicals
-Electronics store with proper Comparison
 
-# Electronicals
+Browse 45 devices from Apple, Samsung, and Xiaomi. Pick up to three and compare the details that matter to you, from camera lenses and display size to battery life and price.
 
-CS4032 Assignment 3, topic 3. A Next.js electronics catalogue with device comparison and a budget finder.
+![Electronicals homepage showing the Galaxy S24 and featured phone carousel](docs/screenshots/home.webp)
+
+## From shortlist to side-by-side
+
+| Browse the catalogue | Compare your picks |
+| --- | --- |
+| [![Phone catalogue with category filters, prices, and product photos](docs/screenshots/catalogue.webp)](docs/screenshots/catalogue.webp) | [![iPhone 16, Galaxy S24, and Xiaomi 14 specifications side by side](docs/screenshots/compare.webp)](docs/screenshots/compare.webp) |
+| Filter by company or category, search by model, and sort by price. | Turn on **Show differences only** to skip specifications your picks share. |
+
+Open a device to inspect manufacturer photos, zoom into details, and explore available finishes and configurations. If you already have a budget, **Device finder** narrows the catalogue by category and maximum price in Pakistani rupees. Prices are illustrative.
 
 ## Run locally
 
-Install dependencies with `npm ci`, then run `npm run dev`. For production, run `npm run build` followed by `npm start`.
+Use Node.js 20.9 or later. From the repository root, run:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). For a production build, run `npm run build` followed by `npm start`. Run `npm run lint` to check the source.
 
 ## Routes
 
-- `/` - homepage
-- `/products` - searchable catalogue
-- `/products/[id]` - device specifications and photos
-- `/compare` - compare up to three devices
-- `/finder` - filter by category and budget
+| Path | What you can do |
+| --- | --- |
+| `/` | Explore featured phones, browse by company, and scroll the product shelf. |
+| `/products` | Search, filter, and sort the full catalogue. |
+| `/products/[id]` | Inspect a device’s photos, options, and specifications. Try `/products/xiaomi-14`. |
+| `/compare` | Compare up to three devices. The shortlist survives a refresh. |
+| `/finder` | Find devices within a category and budget. |
 
-## Project details
+## Coursework
 
-Repository: https://github.com/superiorpuffy/Electronicals
+**CS4032 Web Programming · Assignment 3 · Topic 3 — Electronics store with comparison**
 
-AI assistance: OpenAI Codex assisted with frontend implementation, product imagery and testing.
+Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The frontend reads typed local product records. The finder validates its inputs on the client, and the comparison shortlist is saved in browser storage.
 
-Before coursework submission, add the group number, member names and roll numbers, individual contributions and demo video link.
+| Group number | Members and roll numbers | Individual contributions | Demo video |
+| --- | --- | --- | --- |
+| Pending | Pending | Pending | Pending |
 
+OpenAI Codex assisted with frontend implementation, sourcing manufacturer imagery, testing, and capturing the screenshots above. [Project repository](https://github.com/superiorpuffy/Electronicals)
