@@ -56,6 +56,7 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 **Owner contact:** Abdul Raffay (24i-2008) · [@superiorpuffy on GitHub](https://github.com/superiorpuffy)
 
 **Collaborator contact:** Urba Kaleem · [i242108@isb.nu.edu.pk](mailto:i242108@isb.nu.edu.pk)
+**Collaborator contact:** Abdul Hannan Khan · [i242014@isb.nu.edu.pk](mailto:i242014@isb.nu.edu.pk)
 
 ### Project demo
 
@@ -65,4 +66,4 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 
 Individual feature contributions are pending.
 
-**AI tools used:** Codex (frontend development, image sourcing, testing, and screenshots). [Project repository](https://github.com/superiorpuffy/Electronicals)
+**AI tools used:** frontend is designed by hand and Codex for image sourcing, testing, and screenshots. [Project repository](https://github.com/superiorpuffy/Electronicals)
