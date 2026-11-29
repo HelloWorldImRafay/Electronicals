@@ -71,8 +71,7 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 
 <video controls playsinline preload="none" poster="docs/screenshots/home.webp" src="https://github.com/superiorpuffy/Electronicals/releases/download/g26-demo/G26-demo.mp4"></video>
 
-[Watch or download the G26 demo (MP4)](https://github.com/superiorpuffy/Electronicals/releases/download/g26-demo/G26-demo.mp4)
+[Watch or download the G26 demo (MP4)](https://github.com/HelloWorldImRafay/Electronicals/releases/download/g26-demo/G26-demo.mp4)
 
-Individual feature contributions are pending.
 
-**AI tools used:** frontend is designed by hand and Codex for image sourcing, testing, and screenshots. [Project repository](https://github.com/superiorpuffy/Electronicals)
+**AI tools used:** frontend is designed by hand and Codex for frontend implementation, image sourcing, testing, and screenshots. [Project repository](https://github.com/HelloWorldImRafay/Electronicals)
