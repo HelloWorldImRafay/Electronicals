@@ -42,6 +42,8 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 
 ### Group G26
 
+**Repository owner:** Abdul Raffay (24i-2008)
+
 **Registered topic:** Electronics store with comparison (Topic 3)  
 **Backup topic:** Game store (Topic 8)
 
@@ -51,7 +53,7 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 | Urba Kaleem | 24i-2108 | Collaborator |
 | Abdul Hanan Khan | 24i-2014 | Collaborator |
 
-**Group contact:** Urba Kaleem · [i242108@isb.nu.edu.pk](mailto:i242108@isb.nu.edu.pk)
+**Collaborator contact:** Urba Kaleem · [i242108@isb.nu.edu.pk](mailto:i242108@isb.nu.edu.pk)
 
 ### Project demo
 
