@@ -30,7 +30,6 @@ export const config = {
     "/staff/:path*",
     "/dashboard/:path*",
     "/checkout",
-    "/cart",
     "/login",
     "/register",
   ],

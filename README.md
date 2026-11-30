@@ -6,14 +6,18 @@ Browse 45 devices from Apple, Samsung, and Xiaomi. Pick up to three and compare 
 
 ![Electronicals homepage showing the Galaxy S24 and featured phone carousel](docs/screenshots/home.webp)
 
-## From shortlist to side-by-side
+## Storefront and checkout
 
 | Browse the catalogue | Compare your picks |
 | --- | --- |
 | [![Phone catalogue with category filters, prices, and product photos](docs/screenshots/catalogue.webp)](docs/screenshots/catalogue.webp) | [![iPhone 16, Galaxy S24, and Xiaomi 14 specifications side by side](docs/screenshots/compare.webp)](docs/screenshots/compare.webp) |
 | Filter by company or category, search by model, and sort by price. | Turn on **Show differences only** to skip specifications your picks share. |
 
-Open a device to inspect manufacturer photos, zoom into details, and explore available finishes and configurations. If you already have a budget, **Device finder** narrows the catalogue by category and maximum price in Pakistani rupees. Prices are illustrative.
+Open a device to inspect manufacturer photos, zoom into details, and explore available finishes and configurations. If you already have a budget, **Device finder** narrows the catalogue by category and maximum price in Pakistani rupees. Prices are illustrative. The header includes a persistent light/dark mode toggle.
+
+Add a device with your selected finish and configuration to the **Shopping bag**, even while signed out. The bag shows product photos, quantities, item totals and the order summary. Checkout asks guests to sign in or register, then brings them back to checkout with their bag intact. Orders use cash on delivery.
+
+The **Admin dashboard** shows active products, open orders, customers, total order value, a seven-day chart in Pakistan time, and product categories alongside inventory management. The **Staff fulfilment** screen separates orders into To ship, In transit, and Closed. Admins can also open fulfilment.
 
 ## Run locally
 
@@ -27,7 +31,7 @@ npx prisma db seed
 npm run dev
 ```
 
-MongoDB uses Prisma schema sync and the versioned index migration in `prisma/migrations`. Prisma's `migrate dev` command supports relational databases. Seeding creates 45 devices and the accounts below. The password is the value set before the first seed. Provide grading passwords privately.
+MongoDB uses Prisma schema sync and the versioned index migrations in `prisma/migrations`. Prisma's `migrate dev` command supports relational databases. The guest bag migration adds a unique key for each bag and configuration, plus automatic expiry of abandoned items after 30 days. Seeding creates 45 devices and the accounts below. The password is the value set before the first seed. Provide grading passwords privately.
 
 | Test login | Password variable | Access |
 | --- | --- | --- |
@@ -52,13 +56,14 @@ Google OAuth requires a Web client with callback `/api/auth/callback/google` on 
 | More routes | Access |
 | --- | --- |
 | /register, /login | Signed-out visitors |
-| /cart, /checkout, /dashboard | Signed-in users |
-| /staff | Staff and admin |
-| /admin | Admin |
+| /cart | Public. Review photos, quantities and totals. |
+| /checkout, /dashboard | Signed in. Checkout preserves the guest bag across login. |
+| /staff | Staff and admin. Fulfilment queues and order status updates. |
+| /admin | Admin. Sales metrics, category breakdown and inventory. |
 
 ### API reference
 
-Errors use a JSON object with an `error` message. Mutations accept JSON unless specified. Order totals use whole PKR. Checkout uses cash on delivery.
+Errors use a JSON object with an `error` message. Mutations accept JSON unless specified. Order totals use whole PKR. Checkout uses cash on delivery. Guest bag actions are scoped to the browser’s bag cookie. Checkout creates one order and clears both guest and account items in a database transaction.
 
 | Method | Path | Access | Request | Response |
 | --- | --- | --- | --- | --- |
@@ -69,8 +74,8 @@ Errors use a JSON object with an `error` message. Mutations accept JSON unless s
 | DELETE | /api/products/[slug] | Admin | Empty JSON object | Archived |
 | POST | /api/register | Public | email, password, Turnstile token | Created |
 | GET, POST | /api/auth/[...nextauth] | Varies | Auth.js provider, callback, CSRF and session flows | Session or redirect |
-| GET | /api/cart | Customer | None | Own bag |
-| PUT | /api/cart | Customer | product slug, quantity, optional configuration options or existing variant | Updated bag |
+| GET | /api/cart | Signed in | None | Account bag |
+| PUT | /api/cart | Signed in | product slug, quantity, optional configuration options or existing variant | Updated bag |
 | POST | /api/orders | Customer | recipient, street, city, postal, phone, expectedTotal | Order |
 | GET | /api/orders | Customer | None | Own order history |
 | GET | /api/orders/[id] | Owner, staff, admin | Order ID | Order with items |
@@ -114,7 +119,7 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The st
 
 ### Project demo
 
-<video controls playsinline preload="none" poster="docs/screenshots/home.webp" src="https://github.com/superiorpuffy/Electronicals/releases/download/g26-demo/G26-demo.mp4"></video>
+<video controls playsinline preload="none" poster="docs/screenshots/home.webp" src="https://github.com/HelloWorldImRafay/Electronicals/releases/download/g26-demo/G26-demo.mp4"></video>
 
 [Watch or download the G26 demo (MP4)](https://github.com/HelloWorldImRafay/Electronicals/releases/download/g26-demo/G26-demo.mp4)
 

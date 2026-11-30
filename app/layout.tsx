@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { db } from "@/lib/prisma";
 import { catalogue } from "@/lib/shop";
+import { guestBagCount, guestBagId } from "@/lib/guest-bag";
 import type { Metadata } from "next";
 import { CompareProvider } from "@/components/compare-state";
 
@@ -11,6 +12,7 @@ import "@fontsource-variable/inter/wght.css";
 import "./globals.css";
 import "./shop.css";
 import "./appearance.css";
+import "./operations.css";
 
 export const metadata: Metadata = {
   title: {
@@ -39,19 +41,24 @@ export const dynamic = "force-dynamic";
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [products, session] = await Promise.all([catalogue(), auth()]);
+  const [products, session, guest] = await Promise.all([
+    catalogue(),
+    auth(),
+    guestBagId(),
+  ]);
   const userId = session?.user?.id;
-  const bagCount = userId
-    ? ((
-        await db.cartItem.aggregate({
-          where: { userId },
-          _sum: { quantity: true },
-        })
-      )._sum.quantity ?? 0)
-    : 0;
+  const [accountCount, visitorCount] = await Promise.all([
+    userId
+      ? db.cartItem.aggregate({ where: { userId }, _sum: { quantity: true } })
+      : null,
+    guest ? guestBagCount(guest) : 0,
+  ]);
+  const bagCount = (accountCount?._sum.quantity ?? 0) + visitorCount;
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: initializeTheme }} /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: initializeTheme }} />
+      </head>
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content

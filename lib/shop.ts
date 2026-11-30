@@ -8,6 +8,7 @@ import { brands, categories, specLabels, type Product } from "@/data/products";
 
 import { configuration } from "./options";
 import { finishes } from "@/data/finishes";
+import { guestBagId, guestRows } from "./guest-bag";
 export function present(p: RecordProduct): Product {
   return {
     id: p.slug,
@@ -77,7 +78,7 @@ export const productInput = z.object({
 });
 
 export const shipping = z.object({
-  expectedTotal:z.number().int().positive(),
+  expectedTotal: z.number().int().positive(),
   recipient: z.string().trim().min(2).max(100),
   street: z.string().trim().min(5).max(180),
   city: z.string().trim().min(2).max(80),
@@ -90,6 +91,20 @@ export async function cart(userId: string) {
     include: { product: true },
     orderBy: { id: "asc" },
   });
+}
+export async function shoppingBag(userId?: string) {
+  const bagId = await guestBagId();
+  const [account, guest] = await Promise.all([
+    userId ? cart(userId) : [],
+    bagId ? guestRows(bagId) : [],
+  ]);
+  return [
+    ...account.map((row) => ({ ...row, guest: false })),
+    ...guest.map((row) => ({ ...row, guest: true })),
+  ];
+}
+export function bagTotal(rows: Awaited<ReturnType<typeof shoppingBag>>) {
+  return rows.reduce((sum, row) => sum + row.product.price * row.quantity, 0);
 }
 export async function changeCart(userId: string, input: unknown) {
   const {
@@ -143,11 +158,14 @@ export async function changeCart(userId: string, input: unknown) {
 }
 export async function checkout(userId: string, input: unknown) {
   const s = shipping.parse(input);
+  const bagId = await guestBagId();
   return db.$transaction(async (tx) => {
-    const rows = await tx.cartItem.findMany({
+    const account = await tx.cartItem.findMany({
       where: { userId },
       include: { product: true },
     });
+    const guest = bagId ? await guestRows(bagId, tx) : [];
+    const rows = [...account, ...guest];
     if (!rows.length || rows.some((r) => !r.product.active))
       throw new Problem(409, "Review your cart before placing this order.");
     const items = rows.map((r) => ({
@@ -157,8 +175,12 @@ export async function checkout(userId: string, input: unknown) {
       price: r.product.price,
       quantity: r.quantity,
     }));
-    const total=items.reduce((s,r)=>s+r.price*r.quantity,0);
-    if(total!==s.expectedTotal)throw new Problem(409,"Your bag total changed. Reload checkout to review the updated price.");
+    const total = items.reduce((s, r) => s + r.price * r.quantity, 0);
+    if (total !== s.expectedTotal)
+      throw new Problem(
+        409,
+        "Your bag total changed. Reload checkout to review the updated price.",
+      );
     const order = await tx.order.create({
       data: {
         userId,
@@ -169,8 +191,13 @@ export async function checkout(userId: string, input: unknown) {
       },
     });
     await tx.cartItem.deleteMany({
-      where: { userId, id: { in: rows.map((r) => r.id) } },
+      where: { userId, id: { in: account.map((r) => r.id) } },
     });
+    if (bagId && guest.length) {
+      await tx.guestBagItem.deleteMany({
+        where: { bagId, id: { in: guest.map((row) => row.id) } },
+      });
+    }
     return order;
   });
 }

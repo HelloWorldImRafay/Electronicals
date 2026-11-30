@@ -45,7 +45,7 @@ export function AccountForm({
           }),
         });
         if (response.ok) {
-          router.replace("/login");
+          router.replace("/login?callbackUrl=" + encodeURIComponent(target));
           return {};
         }
         if (widgetId.current) window.turnstile?.reset(widgetId.current);
@@ -151,7 +151,13 @@ export function AccountForm({
           Start over
         </a>
       ) : (
-        <Link href={register ? "/login" : "/register"}>
+        <Link
+          href={
+            (register ? "/login" : "/register") +
+            "?callbackUrl=" +
+            encodeURIComponent(target)
+          }
+        >
           {register ? "Already registered? Sign in" : "Create an account"}
         </Link>
       )}

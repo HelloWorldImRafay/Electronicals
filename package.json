@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "db:indexes": "tsx --env-file=.env prisma/migrations/001_initial/run.ts"
+    "db:indexes": "tsx --env-file=.env prisma/migrations/001_initial/run.ts && tsx --env-file=.env prisma/migrations/002_guest_bag/run.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^2.0.145",

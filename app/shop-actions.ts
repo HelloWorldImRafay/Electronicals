@@ -5,7 +5,16 @@ import { revalidatePath } from "next/cache";
 import { authenticator } from "otplib";
 import { auth, signIn, signOut } from "@/auth";
 import { db } from "@/lib/prisma";
-import { member, throttle, changeCart } from "@/lib/shop";
+import {
+  member,
+  throttle,
+  changeCart,
+  present,
+  slug as productSlug,
+} from "@/lib/shop";
+import { changeGuestLine, createGuestBagId, guestBagId } from "@/lib/guest-bag";
+import { configuration } from "@/lib/options";
+import { finishes } from "@/data/finishes";
 import { seal, open } from "@/lib/totp";
 import { challenge, Problem } from "@/lib/security";
 import { AuthError } from "next-auth";
@@ -89,22 +98,44 @@ export async function addAction(
   slug: string,
   _state: { message?: string; error?: boolean },
   form: FormData,
-): Promise<{message?:string;error?:boolean}> {
-  if (!(await auth())?.user)
-    redirect("/login?callbackUrl=/products/" + encodeURIComponent(slug));
+): Promise<{ message?: string; error?: boolean }> {
   try {
-    const u = await member();
+    const session = await auth();
     await throttle("cart-write", 45);
-    await changeCart(u.id, {
-      product: slug,
-      quantity: 1,
-      add: true,
-      options: Object.fromEntries(
-        ["chip", "memory", "storage", "finish"]
-          .filter((k) => form.has(k))
-          .map((k) => [k, form.get(k)]),
-      ),
-    });
+    const options = Object.fromEntries(
+      ["chip", "memory", "storage", "finish"].flatMap((key) => {
+        const value = form.get(key);
+        return typeof value === "string" ? [[key, value]] : [];
+      }),
+    );
+    if (session?.user?.id) {
+      const user = await member();
+      await changeCart(user.id, {
+        product: slug,
+        quantity: 1,
+        add: true,
+        options,
+      });
+    } else {
+      const product = await db.product.findFirst({
+        where: { slug: productSlug.parse(slug), active: true },
+      });
+      if (!product) throw new Problem(404, "Device unavailable.");
+      const variant = configuration(
+        present(product),
+        options,
+        Object.keys(finishes[slug] ?? {}),
+      );
+      if (variant === null)
+        throw new Problem(400, "Invalid device configuration.");
+      await changeGuestLine(
+        (await guestBagId()) ?? (await createGuestBagId()),
+        product.id,
+        variant,
+        1,
+        true,
+      );
+    }
     revalidatePath("/cart");
     revalidatePath("/", "layout");
     return { message: "Added to your bag." };
@@ -121,7 +152,7 @@ export async function addAction(
 export async function setupAction(
   _state: { qr?: string; key?: string; error?: string; done?: boolean },
   f: FormData,
-): Promise<{qr?:string;key?:string;error?:string;done?:boolean}> {
+): Promise<{ qr?: string; key?: string; error?: string; done?: boolean }> {
   const u = await member();
   await throttle("totp", 8);
   const user = await db.user.findUniqueOrThrow({
@@ -198,25 +229,49 @@ async function enrollment(email: string, secret: string) {
     ),
   };
 }
-export async function updateQuantity(f: FormData) {
-  const u = await member();
-  await throttle("cart-write", 45);
-  await changeCart(u.id, {
-    product: f.get("slug"),
-    variant: f.get("variant"),
-    quantity: Number(f.get("quantity")),
-  });
-  revalidatePath("/cart");
-  revalidatePath("/", "layout");
-}
-export async function removeLine(f: FormData) {
-  const u = await member();
-  await throttle("cart-write", 45);
-  await changeCart(u.id, {
-    product: f.get("slug"),
-    variant: f.get("variant"),
-    quantity: 0,
-  });
-  revalidatePath("/cart");
-  revalidatePath("/", "layout");
+type BagResult = { error?: string };
+
+export async function updateQuantity(
+  _: BagResult,
+  form: FormData,
+): Promise<BagResult> {
+  const quantity =
+    form.get("operation") === "remove" ? 0 : Number(form.get("quantity"));
+  const slug = productSlug.safeParse(form.get("slug"));
+  const variant = form.get("variant");
+  if (
+    !slug.success ||
+    typeof variant !== "string" ||
+    variant.length > 450 ||
+    !Number.isInteger(quantity) ||
+    quantity < 0 ||
+    quantity > 10
+  ) {
+    return { error: "Choose a quantity between 1 and 10, or remove the item." };
+  }
+  try {
+    await throttle("cart-write", 45);
+    if (form.get("source") === "guest") {
+      const bagId = await guestBagId();
+      const product = await db.product.findUnique({
+        where: { slug: slug.data },
+        select: { id: true, active: true },
+      });
+      if (!bagId || !product || (!product.active && quantity))
+        throw new Problem(404, "Bag item unavailable.");
+      await changeGuestLine(bagId, product.id, variant, quantity, false);
+    } else {
+      const user = await member();
+      await changeCart(user.id, { product: slug.data, variant, quantity });
+    }
+    revalidatePath("/", "layout");
+    return {};
+  } catch (error) {
+    return {
+      error:
+        error instanceof Problem
+          ? error.message
+          : "Could not update your bag. Try again.",
+    };
+  }
 }

@@ -21,7 +21,7 @@ export default async function Dashboard() {
       <p>{u.email}</p>
       <div className="shop-tools">
         <Link href="/cart">Shopping bag</Link>
-        {u.role === "ADMIN" && <Link href="/admin">Manage inventory</Link>}
+        {u.role === "ADMIN" && <Link href="/admin">Admin dashboard</Link>}
         {u.role !== "USER" && <Link href="/staff">Fulfil orders</Link>}
         <form action={logoutAction}>
           <button>Sign out</button>

@@ -554,8 +554,10 @@ body { font-size: var(--reading-size); }
 .device-option{display:inline-grid;gap:5px;margin:12px 0;font-size:1rem;}
 .device-option select{padding:8px 28px 8px 10px;border:1px solid #b6bec6;border-radius:8px;background:white;color:#23282e;}
 .product-card[data-category="laptops"] .card-media img{object-fit:contain;mix-blend-mode:multiply;}
-.site-header{box-shadow:none;transition:box-shadow .35s ease;}
-.site-header[data-scrolled=true]{box-shadow:0 4px 16px #16202c22,0 1px 3px #16202c12;}
+.site-header{box-shadow:none;isolation:isolate;}
+.site-header::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;box-shadow:var(--header-shadow,0 4px 16px #16202c22,0 1px 3px #16202c12);opacity:0;transition:opacity .35s ease;}
+.site-header[data-scrolled=true]::before{opacity:1;}
+@media(prefers-reduced-motion:reduce){.site-header::before{transition:none;}}
 .variant-buttons{border:0;margin:14px 0;padding:0;display:flex;flex-wrap:wrap;gap:7px;}
 .variant-buttons legend{font-weight:550;margin-bottom:7px;}
 .variant-buttons button,.variant-buttons label span{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 13px;border:1px solid #ccd2da;border-radius:10px;background:#fff;cursor:pointer;}
