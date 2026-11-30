@@ -1,8 +1,9 @@
+import {catalogue} from '@/lib/shop';
 import type { Metadata } from 'next';
 import { ViewTransition } from 'react';
 import { Catalogue } from '@/components/catalogue';
 import { PageHeading } from '@/components/page-heading';
-import { brands, categories, products } from '@/data/products';
+import { brands, categories } from '@/data/products';
 
 export const metadata: Metadata = {
   title: 'Products',
@@ -18,7 +19,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   return <ViewTransition enter="page-in">
     <div className="shell inner-page">
       <PageHeading title="Find your tech." description="Explore real devices by category and add up to three to compare." />
-      <Catalogue key={initialBrand + initialCategory} initialBrand={initialBrand} items={products} initialCategory={initialCategory} />
+      <Catalogue key={initialBrand + initialCategory} initialBrand={initialBrand} items={await catalogue()} initialCategory={initialCategory} />
     </div>
   </ViewTransition>;
 }

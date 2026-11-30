@@ -1,0 +1,1 @@
+'use client';export default function ErrorBoundary({reset}:{reset:()=>void}){return <section className="shell shop-page"><h1>We couldn’t load this page.</h1><button className="button button-outline" onClick={reset}>Try again</button></section>}

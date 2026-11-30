@@ -8,7 +8,7 @@ interface ProductCardProps { product: Product }
 export function ProductCard({ product }: ProductCardProps) {
   return <article className="product-card" data-category={product.category}>
     <Link href={'/products/' + product.id} className="card-media" aria-label={'View ' + product.name}>
-      <ProductImage id={product.id} alt="" sizes="(max-width: 550px) 85vw, (max-width: 900px) 45vw, 325px" shared />
+      <ProductImage id={product.id} src={product.image} alt="" sizes="(max-width: 550px) 85vw, (max-width: 900px) 45vw, 325px" shared />
       
     </Link>
     <div className="card-content">

@@ -13,15 +13,16 @@ const swatchColors: Record<string,string> = {
   'Cobalt Violet':'#77718c', 'Amber Yellow':'#f6e7a5', 'Marble Gray':'#b8b9bb', 'Jade Green':'#81a898',
 };
 
-interface ProductGalleryProps { id: string; name: string; views: readonly string[]; children: ReactNode; action: ReactNode }
+interface ProductGalleryProps { image?: string; id: string; name: string; views: readonly string[]; children: ReactNode; action: ReactNode }
 
-export function ProductGallery({ id, name, views, children, action }: ProductGalleryProps) {
+export function ProductGallery({ id, name, views, children, action, image }: ProductGalleryProps) {
   const [view, setView] = useState(0);
+  const [finish,setFinish]=useState(Object.keys(finishes[id]??{})[0]);
   const [pinned, setPinned] = useState(false);
   const [hover, setHover] = useState(false);
   const panel = useRef<HTMLButtonElement>(null);
   const point = useRef({ x: 50, y: 50 });
-  const photos = [{label:'Product overview', src:productImage(id)}];
+  const photos = [{label:'Product overview', src:image??productImage(id)}];
   views.forEach((label,i) => {
     const src = '/products/' + id + '-' + (i + 2) + '.webp';
     if (src === photos[0].src || (['iphone-15', 'iphone-16'].includes(id) && label === 'Colour lineup')) return;
@@ -90,10 +91,10 @@ export function ProductGallery({ id, name, views, children, action }: ProductGal
       </button>)}
     </div>}
   </div><div className="detail-info">{children}
-    {finishNames.length > 0 && <fieldset className="variant-buttons"><legend>Finish</legend>
-      {finishNames.map((finish,i) => <button type="button" key={finish} aria-pressed={view === finishStart+i}
-        onClick={() => { setPinned(false); setHover(false); position(50,50); setView(finishStart+i); }}>
-        <i aria-hidden="true" style={{background:swatchColors[finish] ?? finish}}/>{finish}
+    {finishNames.length > 0 && <fieldset className="variant-buttons"><legend>Finish</legend><input type="hidden" name="finish" form={"bag-"+id} value={finish}/>
+      {finishNames.map((finishName,i) => <button type="button" key={finishName} aria-pressed={finish===finishNames[i]}
+        onClick={() => { setPinned(false); setHover(false); position(50,50); setView(finishStart+i);setFinish(finishName); }}>
+        <i aria-hidden="true" style={{background:swatchColors[finishName] ?? finishName}}/>{finishName}
       </button>)}
     </fieldset>}
     {action}</div></div>;

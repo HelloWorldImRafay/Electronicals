@@ -1,0 +1,76 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "mongodb"
+ url = env("DATABASE_URL")
+}
+enum Role {
+ USER
+ STAFF
+ ADMIN
+}
+model User {
+ id String @id @default(auto()) @map("_id") @db.ObjectId
+ email String @unique
+ password String?
+ googleId String? 
+ role Role @default(USER)
+ totp String?
+ cart CartItem[]
+ orders Order[]
+}
+model Product {
+ id String @id @default(auto()) @map("_id") @db.ObjectId
+ slug String @unique
+ name String
+ brand String
+ category String
+ price Int
+ description String
+ specs Json
+ source String
+ views String[]
+ image String?
+ active Boolean @default(true)
+ cart CartItem[]
+ lines OrderItem[]
+}
+model CartItem {
+ id String @id @default(auto()) @map("_id") @db.ObjectId
+ userId String @db.ObjectId
+ productId String @db.ObjectId
+ variant String @default("")
+ quantity Int
+ user User @relation(fields:[userId],references:[id])
+ product Product @relation(fields:[productId],references:[id])
+ @@unique([userId,productId,variant])
+}
+model Order {
+ id String @id @default(auto()) @map("_id") @db.ObjectId
+ userId String @db.ObjectId
+ user User @relation(fields:[userId],references:[id])
+ createdAt DateTime @default(now())
+ address String
+ recipient String
+ total Int
+ status String @default("PLACED")
+ items OrderItem[]
+ @@index([userId,createdAt])
+}
+model OrderItem {
+ id String @id @default(auto()) @map("_id") @db.ObjectId
+ orderId String @db.ObjectId
+ productId String @db.ObjectId
+ name String
+ price Int
+ variant String @default("")
+ quantity Int
+ order Order @relation(fields:[orderId],references:[id])
+ product Product @relation(fields:[productId],references:[id])
+}
+model RateBucket {
+ id String @id @map("_id")
+ count Int
+ expiresAt DateTime
+}

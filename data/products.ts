@@ -21,6 +21,7 @@ export const specLabels = {
 export type SpecKey = keyof typeof specLabels;
 
 export interface Product {
+  image?: string;
   brand: BrandName;
   id: string;
   name: string;

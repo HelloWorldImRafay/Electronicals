@@ -1,3 +1,4 @@
+import {catalogue} from '@/lib/shop';
 import type { Metadata } from 'next';
 import { CompareProvider } from '@/components/compare-state';
 
@@ -6,6 +7,7 @@ import { SiteFooter } from '@/components/site-footer';
 import '@fontsource-variable/inter/wght.css';
 
 import './globals.css';
+import './shop.css';
 
 export const metadata: Metadata = {
   title: { default: 'Electronicals | Browse and compare tech', template: '%s | Electronicals' },
@@ -15,16 +17,18 @@ export const metadata: Metadata = {
 const links = [
   { label: 'Home', href: '/' },
   { label: 'Products', href: '/products' },
-  { label: 'Compare', href: '/compare' },
+  { label: 'Account', href: '/dashboard' },
+  {label:'Bag',href:'/cart'},
   { label: 'Device finder', href: '/finder' },
 ] as const;
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export const dynamic='force-dynamic';
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
-        <CompareProvider>
+        <CompareProvider products={await catalogue()}>
           <SiteHeader links={links} />
           <main id="main-content">{children}</main>
           <SiteFooter links={links} />

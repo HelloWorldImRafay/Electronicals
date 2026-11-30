@@ -1,12 +1,14 @@
 'use client';
 
 import { createContext, startTransition, useContext, useEffect, useState, type ReactNode } from 'react';
-import { findProduct } from '@/data/products';
+import type { Product } from '@/data/products';
 
 const storageKey = 'electronicals:compare';
 export const compareLimit = 3;
 
 interface CompareState {
+  products: Product[];
+  pair: (a:string,b:string)=>void;
   ids: string[];
   notice: string;
   toggle: (id: string) => void;
@@ -15,34 +17,34 @@ interface CompareState {
 
 const Context = createContext<CompareState | null>(null);
 
-function readSelection(): string[] {
+function readSelection(products:Product[]): string[] {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
     if (Array.isArray(stored)) {
-      return [...new Set(stored.filter((id): id is string => typeof id === 'string' && Boolean(findProduct(id))))].slice(0, compareLimit);
+      return [...new Set(stored.filter((id): id is string => typeof id === 'string' && products.some(p=>p.id===id)))].slice(0, compareLimit);
     }
   } catch {}
   return [];
 }
 
-interface CompareProviderProps { children: ReactNode }
+interface CompareProviderProps { children: ReactNode; products:Product[] }
 
-export function CompareProvider({ children }: CompareProviderProps) {
+export function CompareProvider({ children,products }: CompareProviderProps) {
   const [ids, setIds] = useState<string[]>([]);
   const [notice, setNotice] = useState('');
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     startTransition(() => {
-      setIds(readSelection());
+      setIds(readSelection(products));
       setReady(true);
     });
     function syncSelection(event: StorageEvent) {
-      if (event.key === storageKey || event.key === null) setIds(readSelection());
+      if (event.key === storageKey || event.key === null) setIds(readSelection(products));
     }
     window.addEventListener('storage', syncSelection);
     return () => window.removeEventListener('storage', syncSelection);
-  }, []);
+  }, [products]);
 
   useEffect(() => {
     if (!ready) return;
@@ -53,7 +55,7 @@ export function CompareProvider({ children }: CompareProviderProps) {
   }, [ids, ready]);
 
   function toggle(id: string) {
-    const product = findProduct(id);
+    const product = products.find(p=>p.id===id);
     if (!product) return;
     const selected = ids.includes(id);
     if (!selected && ids.length >= compareLimit) {
@@ -72,7 +74,7 @@ export function CompareProvider({ children }: CompareProviderProps) {
     startTransition(() => setIds([]));
   }
 
-  return <Context.Provider value={{ ids, notice, toggle, clear }}>
+  return <Context.Provider value={{ products,pair:(a,b)=>setIds([a,b]),ids, notice, toggle, clear }}>
     <span className="sr-only" role="status">{notice}</span>
     {children}
   </Context.Provider>;

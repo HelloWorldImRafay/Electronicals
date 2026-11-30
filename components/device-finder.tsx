@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { categories, products, type Product } from '@/data/products';
+import { categories, type Product } from '@/data/products';
 import { ProductCard } from './product-card';
 
-export function DeviceFinder() {
+export function DeviceFinder({products}:{products:Product[]}) {
   const [category, setCategory] = useState('');
   const [budget, setBudget] = useState('');
   const [errors, setErrors] = useState({ category: '', budget: '' });

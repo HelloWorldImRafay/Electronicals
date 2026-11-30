@@ -15,14 +15,27 @@ Open a device to inspect manufacturer photos, zoom into details, and explore ava
 
 ## Run locally
 
-Use Node.js 20.9 or later. From the repository root, run:
+Use Node.js 22 and a MongoDB replica set (Atlas or local). Copy `.env.example` to `.env`. Set the database URL, canonical auth URL, random auth secret and three distinct seed passwords of at least 14 characters. Configure Turnstile for registration and password login. Use Cloudflare's testing keys on localhost and real hostname-bound keys on Vercel.
 
 ```sh
-npm ci
+npm install
+npx prisma db push
+npm run db:indexes
+npx prisma db seed
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). For a production build, run `npm run build` followed by `npm start`. Run `npm run lint` to check the source.
+MongoDB uses Prisma schema sync and the versioned index migration in `prisma/migrations`. Prisma's `migrate dev` command supports relational databases. Seeding creates 45 devices and the accounts below. The password is the value set before the first seed. Provide grading passwords privately.
+
+| Test login | Password variable | Access |
+| --- | --- | --- |
+| user@electronicals.test | SEED_USER_PASSWORD | Bag, checkout, own orders |
+| staff@electronicals.test | SEED_STAFF_PASSWORD | Customer features and fulfilment |
+| admin@electronicals.test | SEED_ADMIN_PASSWORD | Fulfilment and inventory |
+
+Google OAuth requires a Web client with callback `/api/auth/callback/google` on the deployed domain. Users with password accounts can enroll a time-based authenticator in their dashboard. Admin uploads use a connected public Vercel Blob store. Set `OPENAI_API_KEY` for the device advisor. Configure the production credentials in Vercel, run database setup against the hosted database, then build with `npm run build`. Local environment files contain secrets.
+
+![Database entity relationships](docs/erd.png)
 
 ## Routes
 
@@ -30,15 +43,45 @@ Open [localhost:3000](http://localhost:3000). For a production build, run `npm r
 | --- | --- |
 | `/` | Explore featured phones, browse by company, and scroll the product shelf. |
 | `/products` | Search, filter, and sort the full catalogue. |
-| `/products/[id]` | Inspect a device’s photos, options, and specifications. Try `/products/xiaomi-14`. |
+| `/products/[id]` | Inspect a deviceâ€™s photos, options, and specifications. Try `/products/xiaomi-14`. |
 | `/compare` | Compare up to three devices. The shortlist survives a refresh. |
 | `/finder` | Find devices within a category and budget. |
 
+| More routes | Access |
+| --- | --- |
+| /register, /login | Signed-out visitors |
+| /cart, /checkout, /dashboard | Signed-in users |
+| /staff | Staff and admin |
+| /admin | Admin |
+
+### API reference
+
+Errors use a JSON object with an `error` message. Mutations accept JSON unless specified. Order totals use whole PKR. Checkout uses cash on delivery.
+
+| Method | Path | Access | Request | Response |
+| --- | --- | --- | --- | --- |
+| GET | /api/products | Public | Optional q, category | Active products |
+| GET | /api/products/[slug] | Public | Slug | Device |
+| POST | /api/products | Admin | slug, name, category, brand, price, description, specs, source, image | Created device |
+| PATCH | /api/products/[slug] | Admin | Changed product fields | Updated device |
+| DELETE | /api/products/[slug] | Admin | Empty JSON object | Archived |
+| POST | /api/register | Public | email, password, Turnstile token | Created |
+| GET, POST | /api/auth/[...nextauth] | Varies | Auth.js provider, callback, CSRF and session flows | Session or redirect |
+| GET | /api/cart | Customer | None | Own bag |
+| PUT | /api/cart | Customer | product slug, quantity, optional configuration options or existing variant | Updated bag |
+| POST | /api/orders | Customer | recipient, street, city, postal, phone, expectedTotal | Order |
+| GET | /api/orders | Customer | None | Own order history |
+| GET | /api/orders/[id] | Owner, staff, admin | Order ID | Order with items |
+| PATCH | /api/orders/[id] | Staff, admin | status | Updated |
+| GET | /api/bestsellers | Public | period = week, month or year | Ranked devices and units sold over 7, 30 or 365 days |
+| POST | /api/upload | Admin | PNG, JPEG or WebP bytes, up to 3 MB | Blob URL |
+| POST | /api/advisor | Customer | question | Suggested slug, name and reason |
+
 ## Coursework
 
-**CS4032 Web Programming · Assignment 3 · Topic 3 — Electronics store with comparison**
+**CS4032 Web Programming Â· Semester project Â· Topic 3 â€” Electronics store with comparison**
 
-Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The frontend reads typed local product records. The finder validates its inputs on the client, and the comparison shortlist is saved in browser storage.
+Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The storefront reads MongoDB through Prisma. Typed Assignment 3 records seed the initial catalogue. The finder validates its inputs on the client, and the comparison shortlist is saved in browser storage.
 
 ### Group G26
 
@@ -74,4 +117,6 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The fr
 [Watch or download the G26 demo (MP4)](https://github.com/HelloWorldImRafay/Electronicals/releases/download/g26-demo/G26-demo.mp4)
 
 
-**AI tools used:** frontend is designed by hand and Codex for frontend implementation, image sourcing, testing, and screenshots. [Project repository](https://github.com/HelloWorldImRafay/Electronicals)
+**AI tools used:** frontend is designed by hand and Codex for frontend implementation, backend development, image sourcing, testing, and documentation. [Project repository](https://github.com/HelloWorldImRafay/Electronicals)
+
+The recording above is the Assignment 3 walkthrough. The team still needs to record the semester-project demo and confirm its backend contribution breakdown.

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Tag, X } from 'lucide-react';
 import { useDeferredValue, useState, ViewTransition } from 'react';
-import { categorySpecs, products, findProduct, formatPrice, specLabels, type Product, type SpecKey } from '@/data/products';
+import { categorySpecs, formatPrice, specLabels, type Product, type SpecKey } from '@/data/products';
 import { ProductImage } from './product-image';
 import { SpecIcon } from './spec-icon';
 import { compareLimit, useComparison } from './compare-state';
@@ -11,7 +11,8 @@ import { compareLimit, useComparison } from './compare-state';
 interface CompareTableProps { catalogueHref: string }
 
 export function CompareTable({ catalogueHref }: CompareTableProps) {
-  const { ids, toggle, clear } = useComparison();
+  const { products,ids, toggle, clear } = useComparison();
+  const findProduct=(id:string)=>products.find(p=>p.id===id);
   const [differencesOnly, setDifferencesOnly] = useState(false);
   const selected = ids.map(findProduct).filter((item): item is Product => Boolean(item));
   const orderedSpecs = new Set(selected.flatMap(product => [
@@ -28,7 +29,7 @@ export function CompareTable({ catalogueHref }: CompareTableProps) {
       <label>Device<select defaultValue="" onChange={event => toggle(event.target.value)}>
         <option disabled value="">Select a model</option>{products.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select></label>
-      <div className="comparison-picks">{['iphone-16','galaxy-s24','xiaomi-14'].map(id => <button key={id} onClick={() => toggle(id)}>
+      <div className="comparison-picks">{['iphone-16','galaxy-s24','xiaomi-14'].filter(id=>findProduct(id)).map(id => <button key={id} onClick={() => toggle(id)}>
         <ProductImage id={id} alt="" sizes="180px"/>{findProduct(id)?.name}</button>)}</div>
     </section>;
   }
@@ -51,7 +52,7 @@ export function CompareTable({ catalogueHref }: CompareTableProps) {
           {selected.map((product) => <th scope="col" key={product.id}>
             <div className="compare-product">
               <button className="icon-button" type="button" aria-label={'Remove ' + product.name} onClick={() => toggle(product.id)}><X size={17} /></button>
-              <ProductImage id={product.id} alt="" sizes="180px" />
+              <ProductImage id={product.id} src={product.image} alt="" sizes="180px" />
               
               <Link href={'/products/' + product.id}>{product.name}</Link>
             </div>

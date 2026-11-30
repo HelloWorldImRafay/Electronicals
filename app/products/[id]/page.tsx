@@ -1,3 +1,8 @@
+import {choices} from '@/lib/options';
+import {catalogue} from '@/lib/shop';
+import {addAction} from '@/app/shop-actions';
+import {DesignStudy} from '@/components/design-study';
+import {PairSuggestion} from '@/components/pair-suggestion';
 import type { Metadata } from 'next';
 
 import Link from 'next/link';
@@ -21,7 +26,7 @@ import { ProductGallery } from '@/components/product-gallery';
 
 import { SpecSheet } from '@/components/spec-sheet';
 
-import { findCategory, findProduct, formatPrice, products } from '@/data/products';
+import { findCategory, formatPrice } from '@/data/products';
 
 
 
@@ -29,17 +34,10 @@ interface ProductPageProps { params: Promise<{ id: string }> }
 
 
 
-export function generateStaticParams() {
-
-  return products.map(({ id }) => ({ id }));
-
-}
-
-
-
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
 
-  const product = findProduct((await params).id);
+  const id=(await params).id;
+  const items=await catalogue(); const product=items.find(p=>p.id===id);
 
   return product ? { title: product.name, description: product.description } : {
 
@@ -53,7 +51,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
 
-  const product = findProduct((await params).id);
+  const id=(await params).id;
+  const items=await catalogue(); const product=items.find(p=>p.id===id);
 
   if (!product) notFound();
 
@@ -71,8 +70,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
       <Link href={'/products?category=' + category.id} className="button button-outline detail-back"><ArrowLeft size={17} aria-hidden="true"/> Back to {category.label.toLowerCase()}</Link>
 
-      <ProductGallery id={product.id} name={product.name} views={product.views ?? []}
-        action={<CompareButton id={product.id} name={product.name} prominent />}>
+      <ProductGallery image={product.image} id={product.id} name={product.name} views={product.views ?? []}
+        action={<div className="shop-tools"><form id={'bag-'+product.id} action={addAction.bind(null,product.id)}><button className="button button-primary">Add to bag</button></form><CompareButton id={product.id} name={product.name} prominent /></div>}>
           <h1>{product.name}</h1>
 
           <p className="heading-description">{product.description}</p>
@@ -85,17 +84,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             if (!spec) return null;
 
-            const options = spec.includes(' / ') ? spec.split(' / ') :
-
-              spec.includes('–2 TB SSD') ? [...(spec.startsWith('256') ? ['256 GB'] : []), '512 GB', '1 TB', '2 TB'] :
-
-              spec === '128 GB–1 TB' ? ['128 GB','256 GB','512 GB','1 TB'] : [];
-
+            const options=choices(spec);
             if (options.length < 2) return null;
 
             return <fieldset className="variant-buttons" key={key}><legend>{key === 'chip' ? 'Processor' : key === 'memory' ? 'RAM' : 'Storage'}</legend>
               {options.map((value,index) => <label key={value}>
-                <input type="radio" name={product.id + '-' + key} value={value} defaultChecked={index === 0}/>
+                <input type="radio" name={key} form={'bag-'+product.id} value={value} defaultChecked={index === 0}/>
                 <span>{/^\d+$/.test(value) ? value + ' GB' : value}</span>
               </label>)}
             </fieldset>;
@@ -103,13 +97,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
           })}</div>
 
       </ProductGallery>
+      <PairSuggestion device={product} items={items}/>
       <SpecSheet product={product} />
+      {(product.category==="phones"||product.category==="laptops")&&<DesignStudy laptop={product.category==="laptops"}/>}
 
-      <figure className="phone-story">
+      {photo && <figure className="phone-story">
         <p>{photo.line}</p>
         <Image src={photo.src} alt={product.name} width={photo.width} height={photo.height}
           sizes="(max-width:650px) 90vw, 590px" />
-      </figure>
+      </figure>}
 
     </div>
 
