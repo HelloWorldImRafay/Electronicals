@@ -1,5 +1,7 @@
 # Electronicals
 
+[Live storefront](https://electronicals.vercel.app)
+
 Browse 45 devices from Apple, Samsung, and Xiaomi. Pick up to three and compare the details that matter to you, from camera lenses and display size to battery life and price.
 
 ![Electronicals homepage showing the Galaxy S24 and featured phone carousel](docs/screenshots/home.webp)
