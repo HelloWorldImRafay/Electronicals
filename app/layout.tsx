@@ -10,6 +10,7 @@ import "@fontsource-variable/inter/wght.css";
 
 import "./globals.css";
 import "./shop.css";
+import "./appearance.css";
 
 export const metadata: Metadata = {
   title: {
@@ -26,6 +27,14 @@ const links = [
   { label: "Device finder", href: "/finder" },
 ] as const;
 
+const initializeTheme = `try {
+  const saved = localStorage.getItem("electronicals:theme");
+  document.documentElement.dataset.theme = saved === "light" || saved === "dark"
+    ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+} catch {
+  document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}`;
+
 export const dynamic = "force-dynamic";
 export default async function RootLayout({
   children,
@@ -41,7 +50,8 @@ export default async function RootLayout({
       )._sum.quantity ?? 0)
     : 0;
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: initializeTheme }} /></head>
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content
@@ -49,7 +59,7 @@ export default async function RootLayout({
         <CompareProvider products={products}>
           <SiteHeader links={links} bagCount={bagCount} />
           <main id="main-content">{children}</main>
-          <SiteFooter links={links} />
+          <SiteFooter />
         </CompareProvider>
       </body>
     </html>

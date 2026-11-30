@@ -1,7 +1,6 @@
 import { choices } from "@/lib/options";
 import { catalogue } from "@/lib/shop";
 import { AddToBag } from "@/components/add-to-bag";
-import { DesignStudy } from "@/components/design-study";
 import { PairSuggestion } from "@/components/pair-suggestion";
 import type { Metadata } from "next";
 
@@ -123,9 +122,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </ProductGallery>
         <PairSuggestion device={product} items={items} />
         <SpecSheet product={product} />
-        {(product.category === "phones" || product.category === "laptops") && (
-          <DesignStudy laptop={product.category === "laptops"} />
-        )}
 
         {photo && (
           <figure className="phone-story">

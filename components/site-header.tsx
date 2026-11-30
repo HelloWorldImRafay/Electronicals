@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { ThemeToggle } from "./theme-toggle";
 import { Brand } from "./brand";
 import { CompareTray } from "./compare-tray";
 import { ViewTransition } from "react";
@@ -134,6 +135,7 @@ export function SiteHeader({ links, bagCount }: SiteHeaderProps) {
               </span>
             )}
           </Link>
+          <ThemeToggle />
           <button
             ref={menuToggle}
             type="button"

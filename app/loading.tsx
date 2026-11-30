@@ -1,1 +1,5 @@
-export default function Loading(){return <p role="status" className="shell shop-page">Loading devices…</p>}
+import { StoreSkeleton } from "@/components/store-skeleton";
+
+export default function Loading() {
+  return <StoreSkeleton />;
+}

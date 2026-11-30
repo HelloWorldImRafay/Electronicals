@@ -26,8 +26,7 @@
   max-width: 620px;
   margin: 24px 0;
 }
-.shop-form label,
-.design-study label {
+.shop-form label {
   display: grid;
   gap: 7px;
   font-weight: 550;
@@ -79,8 +78,7 @@
   padding: 24px 0;
   border-bottom: 1px solid #d9dee3;
 }
-.shop-panel,
-.design-study {
+.shop-panel {
   border-radius: 20px;
   background: linear-gradient(145deg, #f6f8fa, #eaf0f4);
   padding: clamp(18px, 3vw, 36px);
@@ -96,62 +94,16 @@
 .shop-form [role="alert"] {
   overflow-wrap: anywhere;
 }
-.design-study summary {
-  cursor: pointer;
-  font-size: 1.25rem;
-}
-.studio-scene {
-  height: 270px;
-  display: grid;
-  place-items: center;
-  perspective: 800px;
-}
-.hardware-model {
-  position: relative;
-  transform-style: preserve-3d;
-  width: 100px;
-  height: 200px;
-}
-.hardware-model.notebook {
-  width: 225px;
-  height: 144px;
-}
-.hardware-front,
-.hardware-back,
-.hardware-edge,
-.hardware-base {
-  position: absolute;
-  inset: 0;
-  border-radius: 12px;
-  background: #424952;
-}
-.hardware-front {
-  background:
-    radial-gradient(ellipse at 80% 80%, #70d5f2, transparent 55%),
-    linear-gradient(130deg, #131a37, #4961ab);
-  border: 5px solid #151922;
-  transform: translateZ(5px);
-}
-.hardware-back {
-  background: linear-gradient(115deg, #b5bec8, #626e7d);
-  transform: rotateY(180deg) translateZ(5px);
-}
-.hardware-edge {
-  width: 10px;
-  left: -5px;
-  transform: rotateY(90deg);
-}
-.hardware-base {
-  background: repeating-linear-gradient(0deg, #909ca9 0 5px, #c2cbd3 5px 8px);
-  height: 90%;
-  top: 100%;
-  transform-origin: top;
-  transform: rotateX(72deg);
-}
-.design-study label {
-  max-width: 260px;
-  margin: auto;
-}
+
+
+
+
+
+
+
+
+
+
 .shop-page a:hover {
   text-decoration: underline;
 }
@@ -168,9 +120,7 @@
   .shop-form {
     animation: shop-enter 0.35s ease-out both;
   }
-  .hardware-model {
-    transition: transform 0.1s ease-out;
-  }
+
   @keyframes shop-enter {
     from {
       opacity: 0;
