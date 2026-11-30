@@ -33,7 +33,7 @@ MongoDB uses Prisma schema sync and the versioned index migration in `prisma/mig
 | staff@electronicals.test | SEED_STAFF_PASSWORD | Customer features and fulfilment |
 | admin@electronicals.test | SEED_ADMIN_PASSWORD | Fulfilment and inventory |
 
-Google OAuth requires a Web client with callback `/api/auth/callback/google` on the deployed domain. Users with password accounts can enroll a time-based authenticator in their dashboard. Admin uploads use a connected public Vercel Blob store. Set `OPENAI_API_KEY` for the device advisor. Configure the production credentials in Vercel, run database setup against the hosted database, then build with `npm run build`. Local environment files contain secrets.
+Google OAuth requires a Web client with callback `/api/auth/callback/google` on the deployed domain. Users with password accounts can scan a setup QR code in their dashboard. Their next sign-in asks for the authenticator code after verifying the password. Admin uploads use a connected public Vercel Blob store. The device advisor uses Vercel AI Gateway on Vercel or `OPENAI_API_KEY` when supplied. Configure the production credentials in Vercel, run database setup against the hosted database, then build with `npm run build`. Local environment files contain secrets.
 
 ![Database entity relationships](docs/erd.png)
 

@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useComparison } from "./compare-state";
+import { ProductImage } from "./product-image";
 import type { Product } from "@/data/products";
 export function PairSuggestion({
   device,
@@ -20,9 +21,12 @@ export function PairSuggestion({
   if (!rival) return null;
   return (
     <aside className="shop-line compare-suggestion">
-      <div>
-        <h2>Compare with {rival.name}</h2>
-        <p>Closest price among other devices in this category.</p>
+      <div className="suggestion-device">
+        <ProductImage id={rival.id} src={rival.image} alt="" sizes="84px" />
+        <div>
+          <h2>Compare with {rival.name}</h2>
+          <p>Closest price among other devices in this category.</p>
+        </div>
       </div>
       <button
         className="button button-outline"

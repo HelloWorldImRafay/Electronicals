@@ -1,6 +1,9 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { ProductImage } from "./product-image";
+import { ArrowUpRight, BarChart3 } from "lucide-react";
+import { ViewTransition, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatPrice, categories, brands, type Product } from "@/data/products";
 export async function send(url: string, method: string, data: unknown) {
@@ -16,7 +19,7 @@ export async function send(url: string, method: string, data: unknown) {
 function message(e: unknown) {
   return e instanceof Error ? e.message : "Please try again.";
 }
-export function Checkout({total}:{total:number}) {
+export function Checkout({ total }: { total: number }) {
   const [busy, setBusy] = useState(false),
     [error, fail] = useState("");
   const router = useRouter();
@@ -25,7 +28,10 @@ export function Checkout({total}:{total:number}) {
     const f = new FormData(e.currentTarget);
     setBusy(true);
     try {
-      const o = await send("/api/orders", "POST", {...Object.fromEntries(f),expectedTotal:total});
+      const o = await send("/api/orders", "POST", {
+        ...Object.fromEntries(f),
+        expectedTotal: total,
+      });
       router.replace("/dashboard?order=" + o.id);
       router.refresh();
     } catch (e) {
@@ -317,56 +323,123 @@ export function Inventory({ items }: { items: Product[] }) {
     </>
   );
 }
+
+const rankingPeriods = {
+  week: "This week",
+  month: "This month",
+  year: "This year",
+} as const;
+type RankingPeriod = keyof typeof rankingPeriods;
+
 export function Ranking({
   initial,
 }: {
   initial: (Product & { units: number })[];
 }) {
-  const [period, setPeriod] = useState("week"),
-    [list, set] = useState(initial),
-    [busy, pending] = useState(false),
-    [error, fail] = useState("");
+  const [period, setPeriod] = useState<RankingPeriod>("week");
+  const [list, setList] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function load(next: RankingPeriod) {
+    if (next === period) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/bestsellers?period=" + next);
+      if (!response.ok) throw Error("Could not load best sellers. Try again.");
+      const products = await response.json();
+      startTransition(() => {
+        setList(products);
+        setPeriod(next);
+      });
+    } catch (error) {
+      setError(message(error));
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <section className="shell shop-page">
-      <h2>Best sellers</h2>
-      <div className="shop-tools">
-        {["week", "month", "year"].map((key) => (
-          <button
-            aria-pressed={period === key}
-            disabled={busy}
-            key={key}
-            onClick={async () => {
-              pending(true);
-              try {
-                const r = await fetch("/api/bestsellers?period=" + key);
-                if (!r.ok) throw Error("Could not load sales.");
-                set(await r.json());
-                setPeriod(key);
-                fail("");
-              } catch (e) {
-                fail(message(e));
-              } finally {
-                pending(false);
-              }
-            }}
+    <section className="shell rankings" aria-labelledby="rankings-title">
+      <div className="ranking-surface">
+        <div className="ranking-heading">
+          <h2 id="rankings-title">Best sellers</h2>
+          <div
+            className="ranking-switch"
+            role="group"
+            aria-label="Sales period"
           >
-            {key}
-          </button>
-        ))}
+            {(Object.keys(rankingPeriods) as RankingPeriod[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={period === key}
+                disabled={busy}
+                onClick={() => load(key)}
+              >
+                {rankingPeriods[key]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <ViewTransition key={period} enter="card-in" exit="card-out">
+          {list.length ? (
+            <ol className="ranking-list">
+              {list.map((product, index) => (
+                <li key={product.id} data-category={product.category}>
+                  <Link className="rank-tile" href={"/products/" + product.id}>
+                    <div className="rank-art">
+                      <span
+                        className="rank-number"
+                        aria-label={"Rank " + (index + 1)}
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <ProductImage
+                        id={product.id}
+                        src={product.image}
+                        sizes="(max-width:720px) 60vw, 330px"
+                        alt=""
+                      />
+                    </div>
+                    <div className="rank-copy">
+                      <div>
+                        <h3>{product.name}</h3>
+                        <p>
+                          {formatPrice(product.price)} � {product.units} sold
+                        </p>
+                      </div>
+                      <ArrowUpRight size={19} aria-hidden="true" />
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div className="ranking-empty">
+              <BarChart3 size={37} strokeWidth={1.5} aria-hidden="true" />
+              <div>
+                <h3>Sales so far</h3>
+                <p>
+                  No orders recorded {rankingPeriods[period].toLowerCase()}.
+                  Rankings update as orders are placed.
+                </p>
+              </div>
+              <Link className="button button-outline" href="/products">
+                Browse devices
+              </Link>
+            </div>
+          )}
+        </ViewTransition>
+        <p role="status" className={error ? "ranking-error" : "sr-only"}>
+          {error ||
+            (busy
+              ? "Updating rankings�"
+              : rankingPeriods[period] +
+                ": " +
+                list.length +
+                " ranked devices")}
+        </p>
       </div>
-      {list.length ? (
-        <ol>
-          {list.map((p) => (
-            <li key={p.id}>
-              <Link href={"/products/" + p.id}>{p.name}</Link> ·{" "}
-              {formatPrice(p.price)} · {p.units} sold
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p>No sales recorded this {period} yet.</p>
-      )}
-      <output>{error}</output>
     </section>
   );
 }

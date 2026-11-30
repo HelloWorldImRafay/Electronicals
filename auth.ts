@@ -1,35 +1,26 @@
-import { open } from "./lib/totp";
+import { acceptTicket, checkPassword, verifyCode } from "./lib/password-login";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
-import { compare } from "bcryptjs";
-import { authenticator } from "otplib";
 import { db } from "./lib/prisma";
 import { challenge, limit, originIP } from "./lib/security";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/login" },
   session: { strategy: "jwt", maxAge: 3600 },
   providers: [
-    ...(process.env.AUTH_GOOGLE_ID&&process.env.AUTH_GOOGLE_SECRET?[Google]:[]),
+    ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET
+      ? [Google]
+      : []),
     Credentials({
-      credentials: { email: {}, password: {}, token: {}, code: {} },
-      async authorize(c) {
+      credentials: { email: {}, password: {}, token: {}, code: {}, ticket: {} },
+      async authorize(input) {
+        if (input.ticket) return acceptTicket(input.ticket, input.code);
         await limit("login", await originIP(), 12);
+        if (!(await challenge(input.token))) return null;
+        const user = await checkPassword(input.email, input.password);
         if (
-          !(await challenge(c.token)) ||
-          typeof c.email !== "string" ||
-          typeof c.password !== "string" ||
-          c.password.length > 72
-        )
-          return null;
-        const user = await db.user.findUnique({
-          where: { email: c.email.trim().toLowerCase() },
-        });
-        if (!user?.password || !(await compare(c.password, user.password)))
-          return null;
-        if (
-          user.totp &&
-          !authenticator.check(String(c.code ?? ""), open(user.totp))
+          !user ||
+          (user.totp && !(await verifyCode(user.id, user.totp, input.code)))
         )
           return null;
         return { id: user.id, email: user.email };

@@ -1,4 +1,4 @@
-import { generateObject } from "ai";
+import { gateway, generateObject } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
 import { body, catalogue, endpoint, member, throttle } from "@/lib/shop";
@@ -11,11 +11,11 @@ export function POST(r: Request) {
     const { question } = z
       .object({ question: z.string().trim().min(5).max(400) })
       .parse(await body(r));
-    if (!process.env.OPENAI_API_KEY)
+    if (!process.env.OPENAI_API_KEY && !process.env.VERCEL && !process.env.VERCEL_OIDC_TOKEN)
       throw new Problem(503, "The shopping advisor has not been configured.");
     const items = await catalogue();
     const { object } = await generateObject({
-      model: openai("gpt-4o-mini"),
+      model: process.env.OPENAI_API_KEY ? openai("gpt-4o-mini") : gateway("openai/gpt-4o-mini"),
       schema: z.object({ slug: z.string(), reason: z.string().max(450) }),
       system:
         "Recommend one listed device for the shopper. Base your brief explanation only on the supplied catalogue.",
