@@ -38,7 +38,17 @@
 }
 
 [data-theme="dark"] body { background: var(--page); color: var(--color-ink); }
-[data-theme="dark"] .site-header { background: var(--glass); border-color: var(--color-line); }
+[data-theme="dark"] .site-header {
+  background: transparent;
+  border-color: transparent;
+}
+[data-theme="dark"] .site-header:is([data-scrolled="true"], :has(.compare-tray), :has(.main-nav.is-open)) {
+  background: var(--glass);
+  border-color: var(--color-line);
+}
+[data-theme="dark"] .site-header[data-scrolled="true"] {
+  box-shadow: 0 4px 16px #0006;
+}
 [data-theme="dark"] .site-header .compare-tray,
 [data-theme="dark"] .shop-line,
 [data-theme="dark"] .finder-form { border-color: var(--color-line); }
@@ -62,11 +72,14 @@
 [data-theme="dark"] .product-card { background: transparent; }
 [data-theme="dark"] .product-card .card-media { background: linear-gradient(165deg, var(--panel), color-mix(in srgb, var(--wash, #cbdfe9) 28%, #252d3b)); }
 [data-theme="dark"] .product-card[data-category="laptops"] .card-media img { mix-blend-mode: normal; }
-[data-theme="dark"] .company-link { background: #e9eef4; box-shadow: none; }
-[data-theme="dark"] :is(.showcase-stage, .showcase-stage[data-device]) { background: var(--page); }
-[data-theme="dark"] :is(.showcase-carousel .showcase-slide, .phone-story[data-backdrop="photo"]) {
-  background: radial-gradient(ellipse at 76% 52%, color-mix(in srgb, var(--finish, #7b92a8) 70%, var(--page)), var(--page) 72%);
+[data-theme="dark"] .company-link {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
+[data-theme="dark"] .company-link:is(:hover, :focus-visible) { background: var(--panel-raised); }
+[data-theme="dark"] .company-link img[alt="Apple"] { filter: invert(1); }
+[data-theme="dark"] .company-link img[alt="Samsung"] { filter: brightness(1.9) saturate(.8); }
+[data-theme="dark"] :is(.showcase-stage, .showcase-stage[data-device]) { background: var(--page); }
 [data-theme="dark"] .slider-controls { box-shadow: none; }
 [data-theme="dark"] .slide-dot[aria-pressed="true"]::after { background: var(--color-ink); }
 [data-theme="dark"] .skip-link { color: var(--page); }

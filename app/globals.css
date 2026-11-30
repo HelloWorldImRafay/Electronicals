@@ -481,7 +481,7 @@ body { font-size: var(--reading-size); }
 @media(prefers-reduced-motion:reduce){.showcase-carousel .showcase-photo{transform:none;}}
 
 .showcase-carousel .showcase-slide {max-width:none;}
-.showcase-carousel .showcase-slide,.phone-story[data-backdrop="photo"] {background:radial-gradient(ellipse 53% 50% at 77% 50%, var(--finish) 0%, color-mix(in srgb,var(--finish) 68%,white) 40%, color-mix(in srgb,var(--finish) 18%,white) 75%, white 100%);}
+.showcase-carousel .showcase-slide,.phone-story[data-backdrop="photo"] {background:radial-gradient(ellipse 53% 50% at 77% 50%, var(--finish) 0%, color-mix(in srgb,var(--finish) 68%,var(--page)) 40%, color-mix(in srgb,var(--finish) 18%,var(--page)) 75%, var(--page) 100%);}
 .showcase-slide[data-brand="Samsung"]{--finish:#716d85;font-family:"Samsung Sharp Sans","SamsungOne",Arial,sans-serif;}
 .showcase-slide[data-brand="Xiaomi"]{--finish:#437164;font-family:MiSans,"Mi Sans",Arial,sans-serif;}
 .showcase-slide[data-brand="Apple"]{--finish:#535c98;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;}
@@ -502,7 +502,7 @@ body { font-size: var(--reading-size); }
 .comparison-picker select{border:1px solid #a7b3bc;padding:12px;border-radius:8px;}
 .comparison-picks button{flex:1;min-width:0;background:#f5f6f7;padding:18px 8px;border-radius:10px;font-weight:600;}
 .comparison-picks .product-image{height:clamp(85px,13vw,180px);margin-bottom:12px;}
-@media(max-width:700px){.showcase-carousel .showcase-slide,.phone-story[data-backdrop="photo"]{background:radial-gradient(ellipse 76% 36% at 52% 64%,color-mix(in srgb,var(--finish) 78%,white),white 100%);} .slider-controls{background:#ffffffde;border-radius:22px;}.shelf-controls{gap:4px;}.shelf-controls a{display:none;}}
+@media(max-width:700px){.showcase-carousel .showcase-slide,.phone-story[data-backdrop="photo"]{background:radial-gradient(ellipse 76% 36% at 52% 64%,color-mix(in srgb,var(--finish) 78%,var(--page)),var(--page) 100%);} .slider-controls{background:#ffffffde;border-radius:22px;}.shelf-controls{gap:4px;}.shelf-controls a{display:none;}}
 
 @media (min-width: 701px) {
   .showcase-carousel .showcase-slide {
