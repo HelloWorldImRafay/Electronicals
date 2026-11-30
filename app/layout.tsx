@@ -13,6 +13,7 @@ import "./globals.css";
 import "./shop.css";
 import "./appearance.css";
 import "./operations.css";
+import "./advisor.css";
 
 export const metadata: Metadata = {
   title: {
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 const links = [
   { label: "Home", href: "/" },
   { label: "Products", href: "/products" },
-  { label: "Device finder", href: "/finder" },
+  { label: "AI Finder", href: "/finder" },
 ] as const;
 
 const initializeTheme = `try {

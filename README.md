@@ -39,7 +39,9 @@ MongoDB uses Prisma schema sync and the versioned index migrations in `prisma/mi
 | staff@electronicals.test | SEED_STAFF_PASSWORD | Customer features and fulfilment |
 | admin@electronicals.test | SEED_ADMIN_PASSWORD | Fulfilment and inventory |
 
-Google OAuth requires a Web client with callback `/api/auth/callback/google` on the deployed domain. Users with password accounts can scan a setup QR code in their dashboard. Their next sign-in asks for the authenticator code after verifying the password. Admin uploads use a connected public Vercel Blob store. The device advisor uses Vercel AI Gateway on Vercel or `OPENAI_API_KEY` when supplied. Configure the production credentials in Vercel, run database setup against the hosted database, then build with `npm run build`. Local environment files contain secrets.
+Google OAuth requires a Web client with callback `/api/auth/callback/google` on the deployed domain. Users with password accounts can scan a setup QR code in their dashboard. Their next sign-in asks for the authenticator code after verifying the password. Admin uploads use a connected public Vercel Blob store. The Device Advisor is linked from the home page and appears first in Device Finder. It uses the Vercel AI SDK with Vercel AI Gateway and OIDC on Vercel. For local development, set `AI_GATEWAY_API_KEY` or `OPENAI_API_KEY`. Signed-in shoppers get an AI recommendation when the provider is available. Guests and provider failures receive a separately labeled catalogue match. Configure the production credentials in Vercel, run database setup against the hosted database, then build with `npm run build`. Local environment files contain secrets.
+
+If AI Gateway reports that the team cannot make model requests, confirm the team has enabled Gateway access or configure an existing provider key as a Vercel secret. Redeploy after changing environment variables. To verify the model integration, sign in, ask for a device, and check that the result says **AI recommendation**. A **Catalogue match** comes from the store database.
 
 ![Database entity relationships](docs/erd.png)
 
@@ -51,7 +53,7 @@ Google OAuth requires a Web client with callback `/api/auth/callback/google` on 
 | `/products` | Search, filter, and sort the full catalogue. |
 | `/products/[id]` | Inspect a deviceâ€™s photos, options, and specifications. Try `/products/xiaomi-14`. |
 | `/compare` | Compare up to three devices. The shortlist survives a refresh. |
-| `/finder` | Find devices within a category and budget. |
+| `/finder` | Ask the AI Device Advisor or filter devices by category and budget. |
 
 | More routes | Access |
 | --- | --- |
@@ -82,7 +84,7 @@ Errors use a JSON object with an `error` message. Mutations accept JSON unless s
 | PATCH | /api/orders/[id] | Staff, admin | status | Updated |
 | GET | /api/bestsellers | Public | period = week, month or year | Ranked devices and units sold over 7, 30 or 365 days |
 | POST | /api/upload | Admin | PNG, JPEG or WebP bytes, up to 3 MB | Blob URL |
-| POST | /api/advisor | Customer | question | Suggested slug, name and reason |
+| POST | /api/advisor | Public catalogue matching, signed-in AI recommendation | Optional question, category and maximum budget in PKR | Match details and source, or empty result |
 
 ## Coursework
 

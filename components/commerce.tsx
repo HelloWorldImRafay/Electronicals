@@ -103,55 +103,6 @@ export function Status({ id, status }: { id: string; status: string }) {
     </div>
   );
 }
-export function Advisor() {
-  const [answer, set] = useState<{
-      reason: string;
-      name: string;
-      slug: string;
-    }>(),
-    [error, fail] = useState(""),
-    [busy, pending] = useState(false);
-  return (
-    <form
-      className="shop-form"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const question = new FormData(e.currentTarget).get("question");
-        pending(true);
-        fail("");
-        try {
-          set(await send("/api/advisor", "POST", { question }));
-        } catch (e) {
-          fail(message(e));
-        } finally {
-          pending(false);
-        }
-      }}
-    >
-      <h2>Ask the device advisor</h2>
-      <label>
-        What do you need?
-        <input
-          required
-          minLength={5}
-          maxLength={400}
-          name="question"
-          placeholder="A phone under Rs. 200,000 for photography"
-        />
-      </label>
-      <button disabled={busy} className="button button-outline">
-        {busy ? "Finding a match…" : "Find a match"}
-      </button>
-      {answer && (
-        <p>
-          <Link href={"/products/" + answer.slug}>{answer.name}</Link> ·{" "}
-          {answer.reason}
-        </p>
-      )}
-      <span role="status">{error}</span>
-    </form>
-  );
-}
 export function Inventory({ items }: { items: Product[] }) {
   const [id, select] = useState(""),
     [msg, set] = useState(""),
