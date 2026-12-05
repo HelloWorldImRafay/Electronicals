@@ -108,11 +108,20 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The st
 
 ### Contributions
 
-| Member | Roll number | Pages | Components | Other work |
-| --- | --- | --- | --- | --- |
-| Abdul Raffay | 24I-2008 | `/` (home), `not-found` | `SiteHeader`, `SiteFooter`, `Brand`, `DeviceShowcase`, `BrandDirectory`, `Shelf` | Root layout, navbar and footer, Tailwind theme and global styles, project setup, GitHub repo |
-| Urba Kaleem | 24I-2108 | `/products`, `/products/[id]` (with `loading.tsx`) | `Catalogue`, `ProductCard`, `ProductImage`, `ProductGallery`, `SpecSheet`, `SpecIcon`, `PageHeading` | Search, category, brand and sort filters, product data and types, dynamic route with `notFound()`, metadata |
-| Abdul Hanan Khan | 24I-2014 | `/compare`, `/finder` | `CompareTable`, `CompareTray`, `CompareButton`, `CompareProvider` (compare state), `DeviceFinder` | Compare feature (up to 3 devices, saved in browser storage), finder form with validation errors, responsive testing |
+| Area | What was built | Key files | Built by |
+| --- | --- | --- | --- |
+| Frontend (from A3) | Home, catalogue, product page, compare, finder, header/footer, theme | `app/page.tsx`, `app/products/*`, `app/compare`, `app/finder`, `components/*` | |
+| Database | Prisma schema (7 models), shared client, seed script, index migrations, ERD | `prisma/schema.prisma`, `lib/prisma.ts`, `prisma/seed.ts`, `prisma/migrations/*`, `docs/erd.png` | |
+| Authentication | Register (bcrypt), login, logout, Google OAuth, authenticator-app 2FA, Turnstile check | `auth.ts`, `lib/password-login.ts`, `lib/totp.ts`, `app/api/register`, `app/login`, `app/register`, `components/account-form.tsx` | |
+| Proxy and authorisation | Route protection, `callbackUrl` redirect, role checks (USER/STAFF/ADMIN), ownership checks | `proxy.ts`, `lib/shop.ts` (`member()`) | |
+| Products API | List with search/filter, get by slug, create, update, archive | `app/api/products/route.ts`, `app/api/products/[id]/route.ts` | |
+| Cart and checkout | Account cart, guest bag, checkout transaction, order placement | `app/api/cart`, `app/api/orders`, `app/cart`, `app/checkout`, `lib/guest-bag.ts`, `app/shop-actions.ts` | |
+| Orders | Order history, order detail with ownership check, status updates | `app/api/orders/[id]/route.ts`, `app/dashboard` | |
+| Admin dashboard | Sales metrics, inventory management, image upload | `app/admin`, `lib/admin-overview.ts`, `app/api/upload`, `app/api/bestsellers` | |
+| Staff role | Fulfilment queues (To ship, In transit, Closed) | `app/staff` | |
+| AI feature | Device Advisor using the Vercel AI SDK | `app/api/advisor`, `lib/advisor.ts`, `components/device-advisor.tsx` | |
+| Security and validation | zod validation, rate limiting, JSON error shape, request size limits | `lib/security.ts`, `lib/shop.ts` | |
+| Docs, deployment and demo | README, API table, Vercel deployment, video | `README.md` | |
 
 **Owner contact:** Abdul Raffay (24i-2008) · [@HelloWorldImRafay on GitHub](https://github.com/HelloWorldImRafay)
 
