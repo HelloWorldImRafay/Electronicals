@@ -21,7 +21,7 @@ The **Admin dashboard** shows active products, open orders, customers, total ord
 
 ## Run locally
 
-Use Node.js 22 and a MongoDB replica set (Atlas or local). Copy `.env.example` to `.env`. Set the database URL, canonical auth URL, random auth secret and three distinct seed passwords of at least 14 characters. Configure Turnstile for registration and password login. Use Cloudflare's testing keys on localhost and real hostname-bound keys on Vercel.
+Use Node.js 22 and a MongoDB replica set (Atlas or local). Copy `.env.example` to `.env`. Set the database URL, canonical auth URL, random auth secret and three distinct seed passwords of at least 14 characters. Configure Turnstile for registration and password login. On localhost, use Cloudflare's public testing keys: `NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA` and `TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA`. Without them, register and login show "Complete the security check." Use real hostname-bound keys on Vercel.
 
 ```sh
 npm install
@@ -31,13 +31,13 @@ npx prisma db seed
 npm run dev
 ```
 
-MongoDB uses Prisma schema sync and the versioned index migrations in `prisma/migrations`. Prisma's `migrate dev` command supports relational databases. The guest bag migration adds a unique key for each bag and configuration, plus automatic expiry of abandoned items after 30 days. Seeding creates 45 devices and the accounts below. The password is the value set before the first seed. Provide grading passwords privately.
+MongoDB uses Prisma schema sync and the versioned index migrations in `prisma/migrations`. Prisma's `migrate dev` command supports relational databases. The guest bag migration adds a unique key for each bag and configuration, plus automatic expiry of abandoned items after 30 days. Seeding creates 45 devices and the accounts below. The password for each account is the value set in `.env` before the first seed. To use the test logins below, put these same passwords in your `.env` before running `npx prisma db seed`.
 
-| Test login | Password variable | Access |
-| --- | --- | --- |
-| user@electronicals.test | SEED_USER_PASSWORD | Bag, checkout, own orders |
-| staff@electronicals.test | SEED_STAFF_PASSWORD | Customer features and fulfilment |
-| admin@electronicals.test | SEED_ADMIN_PASSWORD | Fulfilment and inventory |
+| Role | Test login | Password | Set in `.env` as | Access |
+| --- | --- | --- | --- | --- |
+| User | user@electronicals.test | `User@Electro2026` | SEED_USER_PASSWORD | Bag, checkout, own orders |
+| Staff | staff@electronicals.test | `Staff@Electro2026` | SEED_STAFF_PASSWORD | Customer features and fulfilment |
+| Admin | admin@electronicals.test | `Admin@Electro2026` | SEED_ADMIN_PASSWORD | Fulfilment and inventory |
 
 Google OAuth requires a Web client with callback `/api/auth/callback/google` on the deployed domain. Users with password accounts can scan a setup QR code in their dashboard. Their next sign-in asks for the authenticator code after verifying the password. Admin uploads use a connected public Vercel Blob store. The Device Advisor is linked from the home page and appears first in Device Finder. It uses the Vercel AI SDK with Vercel AI Gateway and OIDC on Vercel. For local development, set `AI_GATEWAY_API_KEY` or `OPENAI_API_KEY`. Signed-in shoppers get an AI recommendation when the provider is available. Guests and provider failures receive a separately labeled catalogue match. Configure the production credentials in Vercel, run database setup against the hosted database, then build with `npm run build`. Local environment files contain secrets.
 
@@ -51,7 +51,7 @@ If AI Gateway reports that the team cannot make model requests, confirm the team
 | --- | --- |
 | `/` | Explore featured phones, browse by company, and scroll the product shelf. |
 | `/products` | Search, filter, and sort the full catalogue. |
-| `/products/[id]` | Inspect a deviceâ€™s photos, options, and specifications. Try `/products/xiaomi-14`. |
+| `/products/[id]` | Inspect a device’s photos, options, and specifications. Try `/products/xiaomi-14`. |
 | `/compare` | Compare up to three devices. The shortlist survives a refresh. |
 | `/finder` | Ask the AI Device Advisor or filter devices by category and budget. |
 
@@ -88,7 +88,7 @@ Errors use a JSON object with an `error` message. Mutations accept JSON unless s
 
 ## Coursework
 
-**CS4032 Web Programming Â· Semester project Â· Topic 3 â€” Electronics store with comparison**
+**CS4032 Web Programming · Semester project · Topic 3 — Electronics store with comparison**
 
 Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The storefront reads MongoDB through Prisma. Typed Assignment 3 records seed the initial catalogue. The finder validates its inputs on the client, and the comparison shortlist is saved in browser storage.
 
@@ -108,33 +108,37 @@ Built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The st
 
 ### Contributions
 
+<!-- PROPOSED SPLIT: check with your group and edit any row that is wrong before submitting. Delete this comment afterwards. -->
+
 | Area | What was built | Key files | Built by |
 | --- | --- | --- | --- |
-| Frontend (from A3) | Home, catalogue, product page, compare, finder, header/footer, theme | `app/page.tsx`, `app/products/*`, `app/compare`, `app/finder`, `components/*` | |
-| Database | Prisma schema (7 models), shared client, seed script, index migrations, ERD | `prisma/schema.prisma`, `lib/prisma.ts`, `prisma/seed.ts`, `prisma/migrations/*`, `docs/erd.png` | |
-| Authentication | Register (bcrypt), login, logout, Google OAuth, authenticator-app 2FA, Turnstile check | `auth.ts`, `lib/password-login.ts`, `lib/totp.ts`, `app/api/register`, `app/login`, `app/register`, `components/account-form.tsx` | |
-| Proxy and authorisation | Route protection, `callbackUrl` redirect, role checks (USER/STAFF/ADMIN), ownership checks | `proxy.ts`, `lib/shop.ts` (`member()`) | |
-| Products API | List with search/filter, get by slug, create, update, archive | `app/api/products/route.ts`, `app/api/products/[id]/route.ts` | |
-| Cart and checkout | Account cart, guest bag, checkout transaction, order placement | `app/api/cart`, `app/api/orders`, `app/cart`, `app/checkout`, `lib/guest-bag.ts`, `app/shop-actions.ts` | |
-| Orders | Order history, order detail with ownership check, status updates | `app/api/orders/[id]/route.ts`, `app/dashboard` | |
-| Admin dashboard | Sales metrics, inventory management, image upload | `app/admin`, `lib/admin-overview.ts`, `app/api/upload`, `app/api/bestsellers` | |
-| Staff role | Fulfilment queues (To ship, In transit, Closed) | `app/staff` | |
-| AI feature | Device Advisor using the Vercel AI SDK | `app/api/advisor`, `lib/advisor.ts`, `components/device-advisor.tsx` | |
-| Security and validation | zod validation, rate limiting, JSON error shape, request size limits | `lib/security.ts`, `lib/shop.ts` | |
-| Docs, deployment and demo | README, API table, Vercel deployment, video | `README.md` | |
+| Frontend (from A3) | Home, catalogue, product page, compare, finder, header/footer, theme | `app/page.tsx`, `app/products/*`, `app/compare`, `app/finder`, `components/*` | All three: Abdul Raffay (home, layout, header/footer, theme), Urba Kaleem (catalogue, product page), Abdul Hanan Khan (compare, finder) |
+| Database | Prisma schema (7 models), shared client, seed script, index migrations, ERD | `prisma/schema.prisma`, `lib/prisma.ts`, `prisma/seed.ts`, `prisma/migrations/*`, `docs/erd.png` | Abdul Raffay |
+| Authentication | Register (bcrypt), login, logout, Google OAuth, authenticator-app 2FA, Turnstile check | `auth.ts`, `lib/password-login.ts`, `lib/totp.ts`, `app/api/register`, `app/login`, `app/register`, `components/account-form.tsx` | Abdul Raffay |
+| Proxy and authorisation | Route protection, `callbackUrl` redirect, role checks (USER/STAFF/ADMIN), ownership checks | `proxy.ts`, `lib/shop.ts` (`member()`) | Abdul Raffay (proxy, role checks), Abdul Hanan Khan (ownership checks) |
+| Products API | List with search/filter, get by slug, create, update, archive | `app/api/products/route.ts`, `app/api/products/[id]/route.ts` | Urba Kaleem |
+| Cart and checkout | Account cart, guest bag, checkout transaction, order placement | `app/api/cart`, `app/api/orders`, `app/cart`, `app/checkout`, `lib/guest-bag.ts`, `app/shop-actions.ts` | Abdul Hanan Khan |
+| Orders | Order history, order detail with ownership check, status updates | `app/api/orders/[id]/route.ts`, `app/dashboard` | Abdul Hanan Khan (history, ownership check), Urba Kaleem (status updates) |
+| Admin dashboard | Sales metrics, inventory management, image upload | `app/admin`, `lib/admin-overview.ts`, `app/api/upload`, `app/api/bestsellers` | Urba Kaleem |
+| Staff role | Fulfilment queues (To ship, In transit, Closed) | `app/staff` | Urba Kaleem |
+| AI feature | Device Advisor using the Vercel AI SDK | `app/api/advisor`, `lib/advisor.ts`, `components/device-advisor.tsx` | Abdul Hanan Khan |
+| Security and validation | zod validation, rate limiting, JSON error shape, request size limits | `lib/security.ts`, `lib/shop.ts` | Abdul Hanan Khan (rate limiting, JSON errors), Urba Kaleem (product validation) |
+| Docs, deployment and demo | README, API table, Vercel deployment, video | `README.md` | All three (Vercel deployment: Abdul Raffay) |
 
 **Owner contact:** Abdul Raffay (24i-2008) · [@HelloWorldImRafay on GitHub](https://github.com/HelloWorldImRafay)
 
 **Collaborator contact:** Urba Kaleem · [i242108@isb.nu.edu.pk](mailto:i242108@isb.nu.edu.pk)
 **Collaborator contact:** Abdul Hanan Khan · [i242014@isb.nu.edu.pk](mailto:i242014@isb.nu.edu.pk)
 
-### Project demo
+### Links
 
-<video controls playsinline preload="none" poster="docs/screenshots/home.webp" src="https://github.com/HelloWorldImRafay/Electronicals/releases/download/g26-demo/G26-demo.mp4"></video>
+| What | Link |
+| --- | --- |
+| Semester project demo video (12 to 15 min) | <<FILL IN GOOGLE DRIVE LINK, shared as "Anyone with the link, Viewer">> |
+| Live deployment | https://electronicals.vercel.app |
+| Repository | https://github.com/HelloWorldImRafay/Electronicals |
+| Assignment 3 walkthrough (earlier milestone) | [G26 Assignment 3 demo (MP4)](https://github.com/HelloWorldImRafay/Electronicals/releases/download/g26-demo/G26-demo.mp4) |
 
-[Watch or download the G26 demo (MP4)](https://github.com/HelloWorldImRafay/Electronicals/releases/download/g26-demo/G26-demo.mp4)
+### AI tools used
 
-
-**AI tools used:** frontend is designed by hand and Codex for frontend implementation, backend development, image sourcing, testing, and documentation. [Project repository](https://github.com/HelloWorldImRafay/Electronicals)
-
-The recording above is the Assignment 3 walkthrough. The team still needs to record the semester-project demo and confirm its backend contribution breakdown.
+The frontend was designed by hand. Codex was used for frontend implementation, backend development, image sourcing, testing, and documentation.
